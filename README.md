@@ -495,6 +495,10 @@ That round, and the counts of the site before and after each run, found what the
 The plugin's own admin tools ("Assign" and "Unassign" a course, "Reset course progress") and the orders list are what
 put it all back, and the counts check counts the history rows too.
 
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
