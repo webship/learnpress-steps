@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/learnpress-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for courses on WordPress with LearnPress, a plugin for webship-js (Playwright and Cucumber): the course list and a course page (its curriculum and instructor), enrolling in a free course, lessons opened and completed, quizzes started, answered, finished, reviewed and retaken, the student's profile (courses, progress, quizzes), the instructor's course editor (a course with a section, a lesson and a quiz) and the course settings. It brings @webship-js/wordpress-steps along for the login and the administration area.",
   "main": "tests/step-definitions/learnpress-defaults.js",
   "files": [
