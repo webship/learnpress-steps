@@ -4,6 +4,10 @@
 
 [![Test](https://github.com/webship/learnpress-steps/actions/workflows/test.yml/badge.svg)](https://github.com/webship/learnpress-steps/actions/workflows/test.yml)
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/learnpress-steps) · [GitHub](https://github.com/webship/learnpress-steps) · [Issues](https://github.com/webship/learnpress-steps/issues) · [Releases](https://github.com/webship/learnpress-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/learnpress-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 Cucumber step definitions for testing courses on WordPress with LearnPress, with
 [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD browser automation harness built on Playwright and
 Cucumber-js.
@@ -237,13 +241,17 @@ Not tested:
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/learnpress-steps
+npm install --save-dev webship-js @webship-js/learnpress-steps
 ```
 
 npm installs `@webship-js/wordpress-steps` with it. List only this pack's step files in `cucumber.js`, since it loads
 the WordPress pack's itself. A project that also lists the WordPress pack's glob is fine while npm installed one copy of
 it (Node loads a file once). A second, nested copy (the project pins another release line of it) registers every
 WordPress step twice, so drop that glob then.
+
+Then add its steps to `cucumber.js`, after those of webship-js, as in [From nothing to a green run](#from-nothing-to-a-green-run).
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-learnpress`](https://webship.co/docs/webship-workspace/1.0.x/plugins/learnpress) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-learnpress#install).
 
 ## What is included
 
@@ -289,6 +297,19 @@ the WordPress pack's (`Given I am a logged in user with the "student" user`, `Gi
   made is deleted for good.
 - **Failures say what was found.** `The course list does not show "Webship Testing Basics", "Webship Advanced Testing"
   in this order. It shows "Webship Advanced Testing", "Webship Testing Basics".`, with a hint on where to look.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of LearnPress (the build makes them with its own tools).
+
+| User | Role in LearnPress | What they can do |
+| --- | --- | --- |
+| `admin` | administrator | The site, every course and LMS setting |
+| `instructor` | lp_teacher | Creates and manages own courses, lessons, quizzes |
+| `student` | subscriber (enrolled) | Takes enrolled courses |
+| `student2` | subscriber (not enrolled) | Enrols in a course |
+
+Roles as LearnPress documents them: https://learnpresslms.com/blog/learnpress-user-roles/
 
 ## Accounts
 
