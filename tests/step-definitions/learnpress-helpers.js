@@ -275,6 +275,14 @@ async function managerSession(world) {
       try { json = JSON.parse(await response.text()); } catch { /* not JSON */ }
       return { status: response.status(), json };
     };
+    // The plugin's own AJAX (LearnPress 4.5 and later): a POST to the site with `lp-load-ajax`, the REST nonce and
+    // the request as JSON in `data`. It answers like the REST route `/lp/v1/<action>` of the releases before.
+    const lpAjax = async (action, data) => {
+      const response = await request.post(`${root}/?lp-load-ajax=${encodeURIComponent(action)}`, { form: { nonce, data: JSON.stringify(data) }, headers: { Accept: 'application/json' }, failOnStatusCode: false });
+      let json = null;
+      try { json = JSON.parse(await response.text()); } catch { /* not JSON */ }
+      return { status: response.status(), json };
+    };
     const admin = async (adminPath) => {
       const response = await request.get(`${root}${adminPath.startsWith('/') ? '' : '/wp-admin/'}${adminPath}`, { failOnStatusCode: false });
       return { status: response.status(), html: await response.text() };
@@ -286,7 +294,7 @@ async function managerSession(world) {
       ids.set(String(u.username || '').toLowerCase(), u.id);
       if (u.email) logins.set(String(u.email).toLowerCase(), String(u.username || '').toLowerCase());
     }
-    return { request, api, admin, ids, logins, root };
+    return { request, api, lpAjax, admin, ids, logins, root };
   })();
   MANAGER_RUNS.set(root, run);
   run.catch(() => MANAGER_RUNS.delete(root));
@@ -366,11 +374,14 @@ async function learnersOf(world, courseId) {
   const session = await managerSession(world);
   const emails = [];
   for (let paged = 1; paged <= 10; paged += 1) {
-    const answer = await session.api('/lp/v1/load_content_via_ajax', {
-      method: 'POST',
-      data: { callback: { class: 'LearnPress\\TemplateHooks\\Admin\\AdminListStudentsEnrolled', method: 'render_enrolled_students' }, args: { course_id: courseId, paged } },
-    });
-    const html = String((answer.json && answer.json.data && answer.json.data.content) || '');
+    const call = { callback: { class: 'LearnPress\\TemplateHooks\\Admin\\AdminListStudentsEnrolled', method: 'render_enrolled_students' }, args: { course_id: courseId, paged } };
+    const content = (reply) => String((reply.json && reply.json.data && reply.json.data.content) || '');
+    // LearnPress 4.5 answers through its own AJAX; the releases before through the REST route.
+    let answer = await session.lpAjax('load_content_via_ajax', call);
+    if (answer.status !== 200 || !/lp-enrolled-students-table/.test(content(answer))) {
+      answer = await session.api('/lp/v1/load_content_via_ajax', { method: 'POST', data: call });
+    }
+    const html = content(answer);
     if (answer.status !== 200 || !/lp-enrolled-students-table/.test(html)) {
       throw new Error(`The plugin's list of the learners of the course #${courseId} did not answer (${answer.status}).`);
     }
